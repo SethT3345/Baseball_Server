@@ -1,0 +1,18 @@
+# ── Apache2 configuration for Mini Baseball ──────────────────
+# Place the php/ folder inside your Apache DocumentRoot, e.g.:
+#   /var/www/html/baseball/
+# Then browse to:  http://your-server/baseball/
+
+Options -Indexes
+DirectoryIndex index.php
+
+# Block direct access to db.php
+<Files "db.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Pretty URLs (optional — not needed for this SPA)
+# RewriteEngine On
+# RewriteCond %{REQUEST_FILENAME} !-f
+# RewriteRule ^ index.php [QSA,L]

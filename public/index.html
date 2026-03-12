@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>⚾ Mini Baseball</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────── */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0a1628;
+      color: #e8e8e8;
+      min-height: 100vh;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #1a3a5c, #0d2137);
+      border-bottom: 3px solid #e8b900;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.8rem; color: #e8b900; letter-spacing: 1px; }
+    header span { font-size: 2rem; }
+
+    /* ── Layout ───────────────────────────────────────────── */
+    .container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 280px; }
+
+    /* ── Cards ────────────────────────────────────────────── */
+    .card {
+      background: #112240;
+      border: 1px solid #1e3a5f;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      color: #e8b900;
+      margin-bottom: 14px;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #1e3a5f;
+      padding-bottom: 8px;
+    }
+
+    /* ── Login ────────────────────────────────────────────── */
+    #loginSection { max-width: 400px; margin: 60px auto; }
+    #loginSection .card { text-align: center; }
+    #loginSection h2 { font-size: 1.4rem; }
+    #loginSection p { color: #8899aa; margin-bottom: 16px; font-size: 0.9rem; }
+    .emoji-big { font-size: 4rem; margin-bottom: 8px; }
+
+    /* ── Forms / Inputs ───────────────────────────────────── */
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #2a4a6f;
+      background: #0a1628;
+      color: #e8e8e8;
+      font-size: 1rem;
+      margin-bottom: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: #e8b900; }
+
+    /* ── Buttons ──────────────────────────────────────────── */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: #e8b900; color: #0a1628; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-danger { background: #c0392b; color: #fff; }
+    .btn-danger:hover:not(:disabled) { opacity: 0.85; }
+    .btn-secondary { background: #1e3a5f; color: #e8e8e8; }
+    .btn-secondary:hover:not(:disabled) { opacity: 0.85; }
+    .btn-green { background: #27ae60; color: #fff; }
+    .btn-green:hover:not(:disabled) { opacity: 0.85; }
+    .btn-full { width: 100%; }
+
+    /* ── Scoreboard ───────────────────────────────────────── */
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #0a1628;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid #1e3a5f;
+    }
+    .score-team { text-align: center; }
+    .score-team .team-name { font-size: 0.8rem; color: #8899aa; letter-spacing: 1px; }
+    .score-team .score-num { font-size: 2.8rem; font-weight: 700; color: #e8b900; line-height: 1; }
+    .score-divider { font-size: 1.5rem; color: #2a4a6f; }
+
+    /* ── Inning Tracker ───────────────────────────────────── */
+    .inning-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .inning-label { font-size: 0.85rem; color: #8899aa; min-width: 70px; }
+    .inning-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #1e3a5f;
+      border: 2px solid #2a4a6f;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .inning-dot.active { border-color: #e8b900; background: #e8b900; color: #0a1628; }
+    .inning-dot.done { background: #2a4a6f; color: #8899aa; }
+
+    /* ── Count / Bases ────────────────────────────────────── */
+    .game-info-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .info-box {
+      flex: 1; min-width: 80px;
+      background: #0a1628;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .info-box .ib-label { font-size: 0.7rem; color: #8899aa; text-transform: uppercase; letter-spacing: 1px; }
+    .info-box .ib-val { font-size: 1.4rem; font-weight: 700; color: #e8e8e8; }
+
+    /* ── Diamond ─────────────────────────────────────────── */
+    .diamond-wrap { display: flex; justify-content: center; margin: 10px 0 16px; }
+    .diamond {
+      position: relative;
+      width: 100px; height: 100px;
+    }
+    .base {
+      position: absolute;
+      width: 20px; height: 20px;
+      background: #1e3a5f;
+      border: 2px solid #2a4a6f;
+      border-radius: 3px;
+      transition: background 0.3s;
+    }
+    .base.occupied { background: #e8b900; border-color: #e8b900; }
+    .base-home  { bottom: 0; left: 50%; transform: translateX(-50%) rotate(45deg); }
+    .base-first { right: 0; top: 50%; transform: translateY(-50%) rotate(45deg); }
+    .base-second{ top: 0; left: 50%; transform: translateX(-50%) rotate(45deg); }
+    .base-third { left: 0; top: 50%; transform: translateY(-50%) rotate(45deg); }
+
+    /* ── Pitch Buttons ────────────────────────────────────── */
+    .pitch-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* ── Log ─────────────────────────────────────────────── */
+    .log-box {
+      background: #0a1628;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+    .log-box .log-entry { border-bottom: 1px solid #1a2e45; padding: 2px 0; }
+    .log-box .log-entry:last-child { border: none; }
+    .log-hit  { color: #27ae60; }
+    .log-out  { color: #c0392b; }
+    .log-hr   { color: #e8b900; font-weight: 700; }
+    .log-info { color: #8899aa; }
+    .log-score{ color: #5dade2; font-weight: 600; }
+
+    /* ── Stats ────────────────────────────────────────────── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-item {
+      background: #0a1628;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .stat-item .s-label { font-size: 0.7rem; color: #8899aa; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-item .s-val { font-size: 1.2rem; font-weight: 700; }
+
+    /* ── Leaderboard ─────────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { color: #e8b900; text-align: left; padding: 6px 8px; border-bottom: 1px solid #1e3a5f; font-size: 0.75rem; text-transform: uppercase; }
+    td { padding: 6px 8px; border-bottom: 1px solid #1a2e45; }
+    tr:last-child td { border: none; }
+    tr:hover td { background: #1a2e45; }
+    .rank { color: #e8b900; font-weight: 700; }
+
+    /* ── Result Overlay ──────────────────────────────────── */
+    #overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    #overlay.show { display: flex; }
+    #overlayBox {
+      background: #112240;
+      border: 2px solid #e8b900;
+      border-radius: 16px;
+      padding: 36px 40px;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+    }
+    #overlayBox .result-emoji { font-size: 4rem; margin-bottom: 8px; }
+    #overlayBox .result-title { font-size: 2rem; font-weight: 700; margin-bottom: 6px; }
+    #overlayBox .result-score { font-size: 1.3rem; color: #8899aa; margin-bottom: 20px; }
+    .win-color  { color: #27ae60; }
+    .loss-color { color: #c0392b; }
+    .tie-color  { color: #e8b900; }
+
+    /* ── Nav Tabs ────────────────────────────────────────── */
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+      padding: 8px 18px;
+      border-radius: 20px;
+      border: 1px solid #2a4a6f;
+      background: transparent;
+      color: #8899aa;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab.active { background: #e8b900; color: #0a1628; border-color: #e8b900; font-weight: 700; }
+    .tab:hover:not(.active) { border-color: #e8b900; color: #e8e8e8; }
+
+    /* ── Sections ────────────────────────────────────────── */
+    .section { display: none; }
+    .section.visible { display: block; }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.3rem; }
+      .score-num { font-size: 2rem !important; }
+      .pitch-buttons { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Login Screen ─────────────────────────────────────────── -->
+<div id="loginSection">
+  <div class="card">
+    <div class="emoji-big">⚾</div>
+    <h2>Mini Baseball</h2>
+    <p>Enter your name to play, track stats, and climb the leaderboard!</p>
+    <input type="text" id="playerNameInput" placeholder="Your name..." maxlength="30" />
+    <button class="btn-primary btn-full" onclick="loginPlayer()">Play Ball!</button>
+  </div>
+</div>
+
+<!-- ── Main App ──────────────────────────────────────────────── -->
+<div id="mainApp" style="display:none;">
+  <header>
+    <span>⚾</span>
+    <h1>Mini Baseball</h1>
+    <span id="headerName" style="margin-left:auto; color:#8899aa; font-size:0.95rem;"></span>
+  </header>
+
+  <div class="container">
+    <!-- Nav Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="showSection('game')">🎮 Play</button>
+      <button class="tab" onclick="showSection('stats')">📊 My Stats</button>
+      <button class="tab" onclick="showSection('leaderboard')">🏆 Leaderboard</button>
+    </div>
+
+    <!-- ── GAME SECTION ──────────────────────────────────── -->
+    <div id="gameSection" class="section visible">
+      <div class="row">
+        <!-- Left: Field -->
+        <div class="col">
+          <div class="card">
+            <h2>🏟️ Scoreboard</h2>
+            <div class="scoreboard">
+              <div class="score-team">
+                <div class="team-name" id="playerTeamName">YOU</div>
+                <div class="score-num" id="playerScore">0</div>
+              </div>
+              <div class="score-divider">—</div>
+              <div class="score-team">
+                <div class="team-name">CPU</div>
+                <div class="score-num" id="cpuScore">0</div>
+              </div>
+            </div>
+
+            <!-- Innings -->
+            <div class="inning-row">
+              <span class="inning-label">Inning:</span>
+              <div id="inningDots" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Count -->
+            <div class="game-info-row">
+              <div class="info-box">
+                <div class="ib-label">Balls</div>
+                <div class="ib-val" id="ballCount">0</div>
+              </div>
+              <div class="info-box">
+                <div class="ib-label">Strikes</div>
+                <div class="ib-val" id="strikeCount">0</div>
+              </div>
+              <div class="info-box">
+                <div class="ib-label">Outs</div>
+                <div class="ib-val" id="outCount">0</div>
+              </div>
+              <div class="info-box">
+                <div class="ib-label">Half</div>
+                <div class="ib-val" id="halfInning" style="font-size:1rem;">Top</div>
+              </div>
+            </div>
+
+            <!-- Diamond -->
+            <div class="diamond-wrap">
+              <div class="diamond">
+                <div class="base base-second" id="base2"></div>
+                <div class="base base-third"  id="base3"></div>
+                <div class="base base-first"  id="base1"></div>
+                <div class="base base-home"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Actions -->
+        <div class="col">
+          <div class="card">
+            <h2>🥊 At Bat</h2>
+            <p id="atBatDesc" style="color:#8899aa;margin-bottom:14px;font-size:0.88rem;">
+              You're batting! Choose your swing.
+            </p>
+            <div class="pitch-buttons" id="swingButtons">
+              <button class="btn-primary" onclick="swing('power')"    id="btn-power">💪 Power Swing</button>
+              <button class="btn-green"   onclick="swing('contact')"  id="btn-contact">🎯 Contact Hit</button>
+              <button class="btn-secondary" onclick="swing('bunt')"   id="btn-bunt">🏃 Bunt</button>
+              <button class="btn-danger"  onclick="swing('take')"     id="btn-take">👀 Take Pitch</button>
+            </div>
+            <button class="btn-secondary btn-full" id="startBtn" onclick="startGame()" style="margin-top:4px;">
+              ⚾ New Game
+            </button>
+          </div>
+
+          <!-- Log -->
+          <div class="card">
+            <h2>📣 Play-by-Play</h2>
+            <div class="log-box" id="logBox">
+              <div class="log-entry log-info">Welcome! Start a new game to play.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STATS SECTION ─────────────────────────────────── -->
+    <div id="statsSection" class="section">
+      <div class="card">
+        <h2>📊 <span id="statsPlayerName"></span>'s Career Stats</h2>
+        <div class="stat-grid" id="statsGrid">
+          <div class="stat-item"><div class="s-label">Games</div><div class="s-val" id="st-games">—</div></div>
+          <div class="stat-item"><div class="s-label">Wins</div><div class="s-val" id="st-wins" style="color:#27ae60">—</div></div>
+          <div class="stat-item"><div class="s-label">Losses</div><div class="s-val" id="st-losses" style="color:#c0392b">—</div></div>
+          <div class="stat-item"><div class="s-label">Win %</div><div class="s-val" id="st-winpct">—</div></div>
+          <div class="stat-item"><div class="s-label">At Bats</div><div class="s-val" id="st-ab">—</div></div>
+          <div class="stat-item"><div class="s-label">Hits</div><div class="s-val" id="st-hits">—</div></div>
+          <div class="stat-item"><div class="s-label">Home Runs 💣</div><div class="s-val" id="st-hr" style="color:#e8b900">—</div></div>
+          <div class="stat-item"><div class="s-label">Strikeouts</div><div class="s-val" id="st-so">—</div></div>
+          <div class="stat-item"><div class="s-label">Batting Avg</div><div class="s-val" id="st-avg">—</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🕒 Recent Games</h2>
+        <div id="historyBox">Loading...</div>
+      </div>
+    </div>
+
+    <!-- ── LEADERBOARD SECTION ───────────────────────────── -->
+    <div id="leaderboardSection" class="section">
+      <div class="card">
+        <h2>🏆 Leaderboard — Top Players</h2>
+        <div id="lbContent">Loading...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Game Over Overlay ─────────────────────────────────────── -->
+<div id="overlay">
+  <div id="overlayBox">
+    <div class="result-emoji" id="overlayEmoji">🎉</div>
+    <div class="result-title" id="overlayTitle">YOU WIN!</div>
+    <div class="result-score" id="overlayScore">5 – 3</div>
+    <button class="btn-primary btn-full" onclick="closeOverlay()" style="margin-bottom:10px;">Play Again</button>
+    <button class="btn-secondary btn-full" onclick="closeOverlayStats()">View My Stats</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let playerName = '';
+let playerData = null;
+
+// Game state
+let gameActive = false;
+let inning = 1;
+let maxInnings = 9;
+let half = 'top';      // top = player batting, bottom = cpu batting
+let outs = 0;
+let balls = 0;
+let strikes = 0;
+let playerScore = 0;
+let cpuScore = 0;
+let bases = [false, false, false]; // [1st, 2nd, 3rd]
+
+// Session stats (this game)
+let gameAtBats = 0;
+let gameHits = 0;
+let gameHRs = 0;
+let gameSOs = 0;
+
+// ═══════════════════════════════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════════════════════════════
+async function loginPlayer() {
+  const input = document.getElementById('playerNameInput');
+  const name = input.value.trim();
+  if (!name) { alert('Enter your name!'); return; }
+
+  try {
+    const res = await fetch('/api/player', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name })
+    });
+    playerData = await res.json();
+    if (playerData.error) throw new Error(playerData.error);
+
+    playerName = name;
+    document.getElementById('loginSection').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('headerName').textContent = '👤 ' + name;
+    document.getElementById('playerTeamName').textContent = name.toUpperCase().slice(0,10);
+    document.getElementById('statsPlayerName').textContent = name;
+    buildInningDots();
+    setStat('st-games', playerData.games_played);
+    setStat('st-wins', playerData.wins);
+    setStat('st-losses', playerData.losses);
+    setStat('st-winpct', winPct(playerData.wins, playerData.games_played));
+    setStat('st-ab', playerData.at_bats);
+    setStat('st-hits', playerData.hits);
+    setStat('st-hr', playerData.home_runs);
+    setStat('st-so', playerData.strikeouts);
+    setStat('st-avg', battingAvg(playerData.hits, playerData.at_bats));
+  } catch (e) {
+    alert('Could not connect to server: ' + e.message);
+  }
+}
+
+document.getElementById('playerNameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') loginPlayer();
+});
+
+// ═══════════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════════
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+  const sectionMap = { game: 'gameSection', stats: 'statsSection', leaderboard: 'leaderboardSection' };
+  document.getElementById(sectionMap[name]).classList.add('visible');
+  event.target.classList.add('active');
+
+  if (name === 'stats') loadStats();
+  if (name === 'leaderboard') loadLeaderboard();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GAME ENGINE
+// ═══════════════════════════════════════════════════════════
+function buildInningDots() {
+  const wrap = document.getElementById('inningDots');
+  wrap.innerHTML = '';
+  for (let i = 1; i <= maxInnings; i++) {
+    const d = document.createElement('div');
+    d.className = 'inning-dot';
+    d.id = 'dot-' + i;
+    d.textContent = i;
+    wrap.appendChild(d);
+  }
+  updateInningDots();
+}
+
+function updateInningDots() {
+  for (let i = 1; i <= maxInnings; i++) {
+    const d = document.getElementById('dot-' + i);
+    if (!d) continue;
+    d.className = 'inning-dot' + (i === inning ? ' active' : i < inning ? ' done' : '');
+  }
+}
+
+function resetCount() { balls = 0; strikes = 0; updateCountUI(); }
+
+function updateCountUI() {
+  document.getElementById('ballCount').textContent   = balls;
+  document.getElementById('strikeCount').textContent = strikes;
+  document.getElementById('outCount').textContent    = outs;
+  document.getElementById('halfInning').textContent  = half === 'top' ? 'Top' : 'Bot';
+  document.getElementById('playerScore').textContent = playerScore;
+  document.getElementById('cpuScore').textContent    = cpuScore;
+  updateBases();
+  updateInningDots();
+}
+
+function updateBases() {
+  ['base1','base2','base3'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('occupied', bases[i]);
+  });
+}
+
+function startGame() {
+  gameActive = true;
+  inning = 1; half = 'top'; outs = 0; balls = 0; strikes = 0;
+  playerScore = 0; cpuScore = 0; bases = [false,false,false];
+  gameAtBats = 0; gameHits = 0; gameHRs = 0; gameSOs = 0;
+
+  setSwingEnabled(true);
+  clearLog();
+  buildInningDots();
+  updateCountUI();
+  updateAtBatDesc();
+  log('⚾ New game started! You bat first — Top of inning 1.', 'log-info');
+}
+
+function updateAtBatDesc() {
+  const el = document.getElementById('atBatDesc');
+  if (!gameActive) { el.textContent = 'Start a new game!'; return; }
+  if (half === 'top') {
+    el.textContent = `🥊 You're batting! (Inning ${inning}, Top) — ${outs} out${outs!==1?'s':''}`;
+  } else {
+    el.textContent = `🎯 CPU is batting! (Inning ${inning}, Bottom)`;
+  }
+}
+
+function setSwingEnabled(on) {
+  ['btn-power','btn-contact','btn-bunt','btn-take'].forEach(id => {
+    document.getElementById(id).disabled = !on;
+  });
+}
+
+// ── Swing Handler ──────────────────────────────────────────
+function swing(type) {
+  if (!gameActive) { log('Start a new game first!', 'log-info'); return; }
+  if (half !== 'top') return;
+
+  const pitch = randomPitch();
+  gameAtBats++;
+  resetCount();
+
+  const outcome = resolveSwing(type, pitch);
+  applyBatterOutcome(outcome, false);
+  updateCountUI();
+
+  // After player's at-bat, if half flipped to bottom, run CPU
+  if (half === 'bottom' && gameActive) {
+    setTimeout(() => runCPUHalf(), 800);
+  }
+}
+
+function randomPitch() {
+  const types = ['fastball','curveball','changeup','slider'];
+  return types[Math.floor(Math.random() * types.length)];
+}
+
+// Returns outcome string
+function resolveSwing(swingType, pitch) {
+  const roll = Math.random();
+  if (swingType === 'power') {
+    if (roll < 0.07) return 'homerun';
+    if (roll < 0.22) return 'triple';
+    if (roll < 0.38) return 'double';
+    if (roll < 0.50) return 'single';
+    if (roll < 0.70) return 'strikeout';
+    if (roll < 0.85) return 'flyout';
+    return 'groundout';
+  }
+  if (swingType === 'contact') {
+    if (roll < 0.03) return 'homerun';
+    if (roll < 0.10) return 'triple';
+    if (roll < 0.22) return 'double';
+    if (roll < 0.52) return 'single';
+    if (roll < 0.65) return 'strikeout';
+    if (roll < 0.80) return 'flyout';
+    return 'groundout';
+  }
+  if (swingType === 'bunt') {
+    if (roll < 0.55) return 'single';
+    if (roll < 0.75) return 'groundout';
+    if (roll < 0.90) return 'flyout';
+    return 'strikeout';
+  }
+  if (swingType === 'take') {
+    // Ball or strike depending on pitch location
+    if (roll < 0.45) return 'ball';
+    return 'called_strike';
+  }
+  return 'flyout';
+}
+
+function applyBatterOutcome(outcome, isCPU) {
+  const label = isCPU ? 'CPU' : playerName;
+  const score = () => {
+    let runs = 0;
+    // Walk in any runners on 3rd; advance everyone
+    if (bases[2]) { runs++; bases[2] = false; }
+    return runs;
+  };
+
+  if (outcome === 'ball') {
+    balls++;
+    if (balls >= 4) {
+      log(`🎯 Walk! ${label} takes first base.`, 'log-hit');
+      advanceBases(1, isCPU);
+      resetCount();
+    } else {
+      log(`Ball ${balls}. (${balls}-${strikes} count)`, 'log-info');
+      updateCountUI();
+    }
+    return;
+  }
+  if (outcome === 'called_strike') {
+    strikes++;
+    if (strikes >= 3) {
+      log(`🙈 Called strike three! ${label} struck out looking.`, 'log-out');
+      if (!isCPU) gameSOs++;
+      recordOut(isCPU);
+    } else {
+      log(`Strike ${strikes}! (${balls}-${strikes} count)`, 'log-info');
+      updateCountUI();
+    }
+    return;
+  }
+  if (outcome === 'strikeout') {
+    log(`⚡ Strikeout! ${label} went down swinging.`, 'log-out');
+    if (!isCPU) gameSOs++;
+    recordOut(isCPU);
+    return;
+  }
+  if (outcome === 'flyout') {
+    log(`🕊️ Fly out! ${label} hit one deep but it was caught.`, 'log-out');
+    recordOut(isCPU);
+    return;
+  }
+  if (outcome === 'groundout') {
+    log(`🏃 Ground out! ${label} rolled one to the infield.`, 'log-out');
+    recordOut(isCPU);
+    return;
+  }
+  if (outcome === 'single') {
+    log(`✅ Single! ${label} slaps one through the infield!`, 'log-hit');
+    if (!isCPU) { gameHits++; }
+    let runs = advanceBases(1, isCPU);
+    if (runs > 0) scoreRuns(runs, isCPU);
+    return;
+  }
+  if (outcome === 'double') {
+    log(`💥 Double! ${label} hits it into the gap!`, 'log-hit');
+    if (!isCPU) { gameHits++; }
+    let runs = advanceBases(2, isCPU);
+    if (runs > 0) scoreRuns(runs, isCPU);
+    return;
+  }
+  if (outcome === 'triple') {
+    log(`🚀 TRIPLE! ${label} is rounding second!`, 'log-hit');
+    if (!isCPU) { gameHits++; }
+    let runs = advanceBases(3, isCPU);
+    if (runs > 0) scoreRuns(runs, isCPU);
+    return;
+  }
+  if (outcome === 'homerun') {
+    const runners = bases.filter(Boolean).length;
+    const totalRuns = runners + 1;
+    log(`💣 HOME RUN! ${label} goes YARD! ${totalRuns} run${totalRuns>1?'s':''} score!`, 'log-hr');
+    if (!isCPU) { gameHits++; gameHRs++; }
+    bases = [false,false,false];
+    scoreRuns(totalRuns, isCPU);
+    return;
+  }
+}
+
+function advanceBases(bases_advanced, isCPU) {
+  let runs = 0;
+  // Advance existing runners
+  for (let i = 2; i >= 0; i--) {
+    if (bases[i]) {
+      if (i + bases_advanced >= 3) {
+        runs++;
+        bases[i] = false;
+      } else {
+        bases[i + bases_advanced] = true;
+        bases[i] = false;
+      }
+    }
+  }
+  // Batter takes their base
+  if (bases_advanced - 1 < 3) {
+    bases[bases_advanced - 1] = true;
+  } else {
+    runs++; // batter scores too
+  }
+  return runs;
+}
+
+function scoreRuns(runs, isCPU) {
+  if (isCPU) {
+    cpuScore += runs;
+    log(`📌 CPU scores ${runs} run${runs>1?'s':''}! CPU ${cpuScore} – You ${playerScore}`, 'log-score');
+  } else {
+    playerScore += runs;
+    log(`🎉 You score ${runs} run${runs>1?'s':''}! You ${playerScore} – CPU ${cpuScore}`, 'log-score');
+  }
+  updateCountUI();
+}
+
+function recordOut(isCPU) {
+  outs++;
+  resetCount();
+  if (outs >= 3) {
+    bases = [false,false,false];
+    if (half === 'top') {
+      half = 'bottom';
+      log(`--- End of Top ${inning}. 3 outs. CPU bats now. ---`, 'log-info');
+    } else {
+      log(`--- End of Bottom ${inning}. 3 outs. ---`, 'log-info');
+      inning++;
+      if (inning > maxInnings) {
+        endGame();
+        return;
+      }
+      half = 'top';
+      log(`--- Start of Inning ${inning}. You bat first. ---`, 'log-info');
+    }
+    outs = 0;
+  }
+  updateCountUI();
+  updateAtBatDesc();
+}
+
+// ── CPU Half Inning ────────────────────────────────────────
+async function runCPUHalf() {
+  if (!gameActive || half !== 'bottom') return;
+  setSwingEnabled(false);
+  log(`--- CPU batting... ---`, 'log-info');
+
+  while (outs < 3 && half === 'bottom' && gameActive) {
+    await delay(600);
+    const cpuSwing = cpuChooseSwing();
+    const pitch = randomPitch();
+    const outcome = resolveSwing(cpuSwing, pitch);
+    applyBatterOutcome(outcome, true);
+    updateCountUI();
+
+    if (!gameActive) return;
+    // Safety: if half changed back to top or game ended during this loop
+    if (half === 'top' || inning > maxInnings) break;
+  }
+
+  updateAtBatDesc();
+  if (gameActive && half === 'top') {
+    setSwingEnabled(true);
+    log(`--- Your turn to bat! ---`, 'log-info');
+  }
+}
+
+function cpuChooseSwing() {
+  const r = Math.random();
+  if (r < 0.4) return 'contact';
+  if (r < 0.7) return 'power';
+  if (r < 0.85) return 'bunt';
+  return 'take';
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── End Game ───────────────────────────────────────────────
+function endGame() {
+  gameActive = false;
+  setSwingEnabled(false);
+
+  let result, emoji, titleClass;
+  if (playerScore > cpuScore) {
+    result = 'WIN'; emoji = '🏆'; titleClass = 'win-color';
+  } else if (cpuScore > playerScore) {
+    result = 'LOSS'; emoji = '😢'; titleClass = 'loss-color';
+  } else {
+    result = 'TIE'; emoji = '🤝'; titleClass = 'tie-color';
+  }
+
+  document.getElementById('overlayEmoji').textContent  = emoji;
+  document.getElementById('overlayTitle').textContent  = result === 'WIN' ? 'YOU WIN!' : result === 'LOSS' ? 'YOU LOSE' : 'TIE GAME';
+  document.getElementById('overlayTitle').className    = 'result-title ' + titleClass;
+  document.getElementById('overlayScore').textContent  = `You ${playerScore} — CPU ${cpuScore}`;
+  document.getElementById('overlay').classList.add('show');
+
+  // Save to DB
+  saveGame(result);
+}
+
+async function saveGame(result) {
+  try {
+    const res = await fetch('/api/game', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        player_name: playerName,
+        result,
+        player_score: playerScore,
+        cpu_score: cpuScore,
+        innings_played: maxInnings,
+        at_bats: gameAtBats,
+        hits: gameHits,
+        home_runs: gameHRs,
+        strikeouts: gameSOs
+      })
+    });
+    playerData = await res.json();
+    refreshStatsUI();
+  } catch(e) { console.warn('Could not save game:', e.message); }
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+  startGame();
+}
+
+function closeOverlayStats() {
+  document.getElementById('overlay').classList.remove('show');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab')[1].classList.add('active');
+  showSection('stats');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  STATS & LEADERBOARD
+// ═══════════════════════════════════════════════════════════
+function refreshStatsUI() {
+  if (!playerData) return;
+  setStat('st-games', playerData.games_played);
+  setStat('st-wins', playerData.wins);
+  setStat('st-losses', playerData.losses);
+  setStat('st-winpct', winPct(playerData.wins, playerData.games_played));
+  setStat('st-ab', playerData.at_bats);
+  setStat('st-hits', playerData.hits);
+  setStat('st-hr', playerData.home_runs);
+  setStat('st-so', playerData.strikeouts);
+  setStat('st-avg', battingAvg(playerData.hits, playerData.at_bats));
+}
+
+async function loadStats() {
+  refreshStatsUI();
+  try {
+    const res = await fetch('/api/history/' + encodeURIComponent(playerName));
+    const games = await res.json();
+    const box = document.getElementById('historyBox');
+    if (!games.length) { box.innerHTML = '<p style="color:#8899aa;font-size:0.85rem;">No games yet!</p>'; return; }
+    box.innerHTML = `<table>
+      <tr><th>#</th><th>Result</th><th>Score</th><th>Date</th></tr>
+      ${games.map((g,i) => `
+        <tr>
+          <td>${i+1}</td>
+          <td style="color:${g.result==='WIN'?'#27ae60':g.result==='LOSS'?'#c0392b':'#e8b900'};font-weight:700">${g.result}</td>
+          <td>You ${g.player_score} – CPU ${g.cpu_score}</td>
+          <td style="color:#8899aa;">${new Date(g.played_at).toLocaleDateString()}</td>
+        </tr>`).join('')}
+    </table>`;
+  } catch(e) { document.getElementById('historyBox').innerHTML = '<p style="color:#c0392b;">Could not load history.</p>'; }
+}
+
+async function loadLeaderboard() {
+  try {
+    const res = await fetch('/api/leaderboard');
+    const players = await res.json();
+    const box = document.getElementById('lbContent');
+    if (!players.length) { box.innerHTML = '<p style="color:#8899aa;">No players yet!</p>'; return; }
+    box.innerHTML = `<table>
+      <tr><th>#</th><th>Player</th><th>Wins</th><th>Losses</th><th>HR 💣</th><th>Avg</th></tr>
+      ${players.map((p,i) => `
+        <tr>
+          <td class="rank">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td>
+          <td>${p.name === playerName ? '<b style="color:#e8b900;">'+p.name+'</b>' : p.name}</td>
+          <td style="color:#27ae60;">${p.wins}</td>
+          <td style="color:#c0392b;">${p.losses}</td>
+          <td style="color:#e8b900;">${p.home_runs}</td>
+          <td>${battingAvg(p.hits, p.at_bats)}</td>
+        </tr>`).join('')}
+    </table>`;
+  } catch(e) { document.getElementById('lbContent').innerHTML = '<p style="color:#c0392b;">Could not load leaderboard.</p>'; }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════
+function log(msg, cls='') {
+  const box = document.getElementById('logBox');
+  const el = document.createElement('div');
+  el.className = 'log-entry ' + cls;
+  el.textContent = msg;
+  box.prepend(el);
+}
+
+function clearLog() { document.getElementById('logBox').innerHTML = ''; }
+
+function setStat(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val ?? '—';
+}
+
+function battingAvg(hits, ab) {
+  if (!ab) return '.000';
+  return '.' + String(Math.round((hits / ab) * 1000)).padStart(3,'0');
+}
+
+function winPct(wins, games) {
+  if (!games) return '—';
+  return (wins / games * 100).toFixed(0) + '%';
+}
+</script>
+</body>
+</html>
